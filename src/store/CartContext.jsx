@@ -69,7 +69,7 @@ export function CartContextProvider({ children }) {
     removeItem,
   };
 
-  console.log(cartContext);
+  // console.log(cartContext);
 
   //  리액트 19 이전 버전은 <CartContext.Provider>
   return (
