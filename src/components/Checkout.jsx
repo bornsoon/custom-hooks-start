@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useActionState } from "react";
 
 import Modal from "./UI/Modal";
 import CartContext from "../store/CartContext.jsx";
@@ -23,7 +23,7 @@ export default function Checkout() {
   // sendRequest -> 수동으로 API 요청하기 위해 받아옴
   const {
     data,
-    isLoading: isSending,
+    // isLoading: isSending,  // 폼 액션 사용으로 상태 수동 관리 필요 없음 -> useActionState
     error,
     sendRequest,
     clearData,
@@ -44,7 +44,7 @@ export default function Checkout() {
     clearData();
   }
 
-  // FormData 쓸 때 <=> 아래 checkoutAction 함수
+  // FormData 쓸 때 <=> 아래 checkoutAction(폼 액션) 함수
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -61,7 +61,7 @@ export default function Checkout() {
     );
   }
 
-  async function checkoutAction(fd) {
+  async function checkoutAction(prevState, fd) {
     // 자동으로 formData(fd) 넘어옴
     const customerData = Object.fromEntries(fd.entries()); // { email: test@example.com }
 
@@ -74,6 +74,11 @@ export default function Checkout() {
       })
     );
   }
+
+  const [formState, formAction, isSending] = useActionState(
+    checkoutAction,
+    null
+  );
 
   let actions = (
     <>
@@ -110,10 +115,11 @@ export default function Checkout() {
   return (
     <Modal open={userProgressCtx.progress === "checkout"} onClose={handleClose}>
       {/*<form onSubmit={handleSubmit}>*/}
-      <form onSubmit={checkoutAction}>
+      <form action={formAction}>
+        {" "}
+        {/* 폼 액션 사용 */}
         <h2>Checkout</h2>
         <p>Total Amount: {currencyFormatter.format(cartTotal)}</p>
-
         <Input label="Full Name" type="text" id="name" />
         <Input label="E-Mail Address" type="email" id="email" />
         <Input label="Street" type="text" id="street" />
@@ -121,9 +127,7 @@ export default function Checkout() {
           <Input label="Postal Code" type="text" id="postal-code" />
           <Input label="City" type="text" id="city" />
         </div>
-
         {error && <Error title="Failed to submit order" message={error} />}
-
         <p className="modal-actions">{actions}</p>
       </form>
     </Modal>
