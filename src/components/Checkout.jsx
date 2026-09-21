@@ -44,6 +44,7 @@ export default function Checkout() {
     clearData();
   }
 
+  // FormData 쓸 때 <=> 아래 checkoutAction 함수
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -59,6 +60,21 @@ export default function Checkout() {
       })
     );
   }
+
+  async function checkoutAction(fd) {
+    // 자동으로 formData(fd) 넘어옴
+    const customerData = Object.fromEntries(fd.entries()); // { email: test@example.com }
+
+    await sendRequest(
+      JSON.stringify({
+        order: {
+          items: cartCtx.items,
+          customer: customerData,
+        },
+      })
+    );
+  }
+
   let actions = (
     <>
       <Button type="button" textOnly onClick={handleClose}>
@@ -93,7 +109,8 @@ export default function Checkout() {
 
   return (
     <Modal open={userProgressCtx.progress === "checkout"} onClose={handleClose}>
-      <form onSubmit={handleSubmit}>
+      {/*<form onSubmit={handleSubmit}>*/}
+      <form onSubmit={checkoutAction}>
         <h2>Checkout</h2>
         <p>Total Amount: {currencyFormatter.format(cartTotal)}</p>
 
