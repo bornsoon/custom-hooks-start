@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
-export default function Modal({ children, open, className }) {
+export default function Modal({ children, open, onClose, className }) {
   const dialog = useRef();
 
   useEffect(() => {
@@ -12,11 +12,12 @@ export default function Modal({ children, open, className }) {
       modal.showModal();
     }
 
-     return () => modal.close();
+    return () => modal.close();
   }, [open]);
 
   return createPortal(
-    <dialog ref={dialog} className={`modal ${className}`}>
+    // onClose 속성 추가 -> dialog에서 발생한 close 이벤트(esc키)를 modal 컴포넌트가 처리
+    <dialog ref={dialog} className={`modal ${className}`} onClose={onClose}>
       {children}
     </dialog>,
     document.getElementById("modal")
